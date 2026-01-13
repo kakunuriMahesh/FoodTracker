@@ -1,30 +1,57 @@
 {
   "expo": {
-    "name": "ExpoFoodTrackerApp",
-    "slug": "ExpoFoodTrackerApp",
+    "name": "FoodTrackerApp",
+    "slug": "foodtracker",
     "version": "1.0.0",
     "orientation": "portrait",
     "icon": "./assets/icon.png",
     "userInterfaceStyle": "light",
-    "newArchEnabled": true,
     "splash": {
       "image": "./assets/splash-icon.png",
       "resizeMode": "contain",
       "backgroundColor": "#ffffff"
     },
+    "assetBundlePatterns": [
+      "**/*"
+    ],
     "ios": {
-      "supportsTablet": true
+      "supportsTablet": true,
+      "bundleIdentifier": "com.foodtrackerapp",
+      "infoPlist": {
+        "NSCameraUsageDescription": "This app needs access to your camera to take pictures of your meals.",
+        "NSPhotoLibraryUsageDescription": "This app needs access to your photo library to select meal images.",
+        "ITSAppUsesNonExemptEncryption": false
+      }
     },
     "android": {
+      "package": "com.foodtrackerapp",
       "adaptiveIcon": {
         "foregroundImage": "./assets/adaptive-icon.png",
         "backgroundColor": "#ffffff"
       },
-      "edgeToEdgeEnabled": true,
-      "predictiveBackGestureEnabled": false
+      "permissions": [
+        "android.permission.CAMERA",
+        "android.permission.READ_EXTERNAL_STORAGE",
+        "android.permission.WRITE_EXTERNAL_STORAGE",
+        "android.permission.RECORD_AUDIO"
+      ]
     },
     "web": {
       "favicon": "./assets/favicon.png"
-    }
+    },
+    "plugins": [
+      [
+        "expo-image-picker",
+        {
+          "photosPermission": "The app accesses your photos to let you select meal images."
+        }
+      ]
+    ],
+    "extra": {
+      "eas": {
+        "projectId": "dfebff82-a20a-4d86-bb9e-93c3f93380ea"
+      }
+    },
+    "owner": "srcdesigns"
   }
 }
