@@ -225,7 +225,7 @@
 // };
 
 
-// TODO:
+// TODO: updated the errors of USDA API and added more console logs for debugging 
 
 import axios from "axios";
 import { FoodItem } from "../types/food";
@@ -344,7 +344,7 @@ export const getNutrition = async (
 
     const food = searchResponse.data.foods[0];
     const nutrients = food.foodNutrients || [];
-    // console.log("USDA Food Found:", nutrients);
+    console.log("USDA Food Found:", nutrients);
     const {
       caloriesPer100g,
       proteinPer100g,
@@ -440,5 +440,218 @@ export const getNutritionBatch = async (
     )
   );
 };
+
+
+// // TODO: Add more nutrient IDs and check for better error handling
+
+// import axios from "axios";
+// import { FoodItem } from "../types/food";
+
+// /**
+//  * USDA FoodData Central API
+//  */
+// const USDA_API_KEY = process.env.EXPO_PUBLIC_USDA_API_KEY || "";
+// const USDA_API_URL = "https://api.nal.usda.gov/fdc/v1";
+
+// /**
+//  * Interfaces
+//  */
+// interface USDASearchResult {
+//   foods: USDAFood[];
+// }
+
+// interface USDAFood {
+//   fdcId: number;
+//   description: string;
+//   foodNutrients: USDAFoodNutrient[];
+// }
+
+// interface USDAFoodNutrient {
+//   nutrientId: number;
+//   nutrientName: string;
+//   value: number;
+//   unitName: string;
+// }
+
+// /**
+//  * USDA Nutrient IDs
+//  */
+// const NUTRIENT_IDS = {
+//   CALORIES: 1008, // Energy (kcal)
+//   PROTEIN: 1003, // Protein
+//   CARBS: 1005, // Carbohydrate
+//   FAT: 1004, // Total fat
+//   FIBER: 1079, // Dietary fiber
+//   SUGAR: 2000, // Total sugars
+//   SAT_FAT: 1258, // Saturated fat
+//   SODIUM: 1093, // Sodium
+// };
+
+// /**
+//  * Convert quantity to grams
+//  */
+// const convertToGrams = (quantity: number, unit: string): number => {
+//   const u = unit.toLowerCase().trim();
+
+//   const conversions: Record<string, number> = {
+//     g: 1,
+//     gram: 1,
+//     grams: 1,
+//     kg: 1000,
+//     ml: 1,
+//     l: 1000,
+//     cup: 240,
+//     tbsp: 15,
+//     tablespoon: 15,
+//     tsp: 5,
+//     teaspoon: 5,
+//     oz: 28.35,
+//     ounce: 28.35,
+//     lb: 453.6,
+//     pound: 453.6,
+//   };
+
+//   if (u.includes("no") || u.includes("piece")) {
+//     return quantity * 100; // safe default
+//   }
+
+//   return quantity * (conversions[u] ?? 1);
+// };
+
+// /**
+//  * Extract nutrients (values are per 100g from USDA)
+//  */
+// const extractNutrients = (foodNutrients: USDAFoodNutrient[]) => {
+//   const get = (id: number): number =>
+//     foodNutrients.find((n) => n.nutrientId === id)?.value ?? 0;
+
+//   return {
+//     calories: get(NUTRIENT_IDS.CALORIES),
+//     protein: get(NUTRIENT_IDS.PROTEIN),
+//     carbs: get(NUTRIENT_IDS.CARBS),
+//     fat: get(NUTRIENT_IDS.FAT),
+//     fiber: get(NUTRIENT_IDS.FIBER),
+//     sugar: get(NUTRIENT_IDS.SUGAR),
+//     saturatedFat: get(NUTRIENT_IDS.SAT_FAT),
+//     sodium: get(NUTRIENT_IDS.SODIUM),
+//   };
+// };
+
+// /**
+//  * Main Nutrition Function
+//  */
+// export const getNutrition = async (
+//   name: string,
+//   quantity: number,
+//   unit: string,
+//   detected?: boolean,
+//   confidence?: number
+// ): Promise<FoodItem> => {
+//   try {
+//     const quantityInGrams = convertToGrams(quantity, unit);
+//     const multiplier = quantityInGrams / 100;
+
+//     const response = await axios.get<USDASearchResult>(
+//       `${USDA_API_URL}/foods/search`,
+//       {
+//         params: {
+//           api_key: USDA_API_KEY,
+//           query: name,
+//           pageSize: 1,
+//           dataType: "Foundation,SR Legacy",
+//         },
+//         timeout: 10000,
+//       }
+//     );
+
+//     if (!response.data.foods?.length) {
+//       return getMockNutrition(name, quantity, unit, detected, confidence);
+//     }
+
+//     const food = response.data.foods[0];
+//     const nutrients = extractNutrients(food.foodNutrients || []);
+    
+
+//     return {
+//       name: food.description || name,
+//       quantity,
+//       unit,
+//       calories: Math.round(nutrients.calories * multiplier),
+//       protein: +(nutrients.protein * multiplier).toFixed(1),
+//       carbs: +(nutrients.carbs * multiplier).toFixed(1),
+//       fat: +(nutrients.fat * multiplier).toFixed(1),
+//       detected,
+//       confidence,
+//     };
+//   } catch (error) {
+//     console.error("USDA API Error:", error);
+//     return getMockNutrition(name, quantity, unit, detected, confidence);
+//   }
+// };
+
+// /**
+//  * Mock nutrition fallback
+//  */
+// const getMockNutrition = (
+//   name: string,
+//   quantity: number,
+//   unit: string,
+//   detected?: boolean,
+//   confidence?: number
+// ): FoodItem => {
+//   const quantityInGrams = convertToGrams(quantity, unit);
+//   const multiplier = quantityInGrams / 100;
+
+//   const mockData: Record<
+//     string,
+//     { calories: number; protein: number; carbs: number; fat: number }
+//   > = {
+//     banana: { calories: 89, protein: 1.1, carbs: 23, fat: 0.3 },
+//     apple: { calories: 52, protein: 0.3, carbs: 14, fat: 0.2 },
+//     cashew: { calories: 553, protein: 18, carbs: 30, fat: 44 },
+//     orange: { calories: 47, protein: 0.9, carbs: 12, fat: 0.1 },
+//     "dhal rice": { calories: 120, protein: 5, carbs: 20, fat: 3 },
+//   };
+
+//   const food = mockData[name.toLowerCase()] ?? {
+//     calories: 0,
+//     protein: 0,
+//     carbs: 0,
+//     fat: 0,
+//   };
+
+//   return {
+//     name,
+//     quantity,
+//     unit,
+//     calories: Math.round(food.calories * multiplier),
+//     protein: +(food.protein * multiplier).toFixed(1),
+//     carbs: +(food.carbs * multiplier).toFixed(1),
+//     fat: +(food.fat * multiplier).toFixed(1),
+//     detected,
+//     confidence,
+//   };
+// };
+
+// /**
+//  * Batch API
+//  */
+// export const getNutritionBatch = async (
+//   items: Array<{
+//     name: string;
+//     quantity: number;
+//     unit: string;
+//     detected?: boolean;
+//     confidence?: number;
+//   }>
+// ): Promise<FoodItem[]> => {
+//   return Promise.all(items.map((item) => getNutrition(
+//     item.name,
+//     item.quantity,
+//     item.unit,
+//     item.detected,
+//     item.confidence
+//   )));
+// };
 
 

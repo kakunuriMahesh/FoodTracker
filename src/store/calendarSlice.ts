@@ -3,12 +3,13 @@ import { getFormattedDate } from '../utils/dateUtils';
 
 interface CalendarState {
   selectedDate: string;
-  currentMonth: Date;
+  currentMonth: string;
 }
 
 const initialState: CalendarState = {
   selectedDate: getFormattedDate(new Date()),
-  currentMonth: new Date(),
+  // currentMonth: new Date(),
+  currentMonth: new Date().toISOString(),
 };
 
 export const calendarSlice = createSlice({
